@@ -66,6 +66,7 @@ cnc/
     end-stop/       — End-stop mount
     fixture-plate/  — MDF fixture plate for Hammond 1590DD top panel milling
     flexi-hal/      — FlexiHAL mounting parts
+    iphone-stand/   — Wooden MagSafe iPhone stand (one board, one mitre cut, engraved)
 ```
 
 ## Workflow

@@ -1,0 +1,31 @@
+# Handwritten engraving on the upright's front, below the phone.
+#
+# A plates config (github.com/laenzlinger/plates), in plates' own frame: a band
+# W wide (left->right as read) and BAND_H high. iphone-stand-engrave.py runs
+# plates on it and rotates/moves the result onto the stand's blank.
+# Font paths are relative to the plates project.
+
+plate:
+  width: 70.0          # = W (stand width)
+  height: 24.0         # band height; the script centres the band on --x-center
+  material: wood
+
+tool:
+  vbit_angle: 30       # 30 deg V-bit, sharp tip
+  vbit_depth_max: 2.0  # 30 deg needs ~1.7 mm for the 0.9 mm wide strokes
+  end_mill_dia: 4.0
+  spindle_rpm: 18000
+
+feeds:
+  xy: 600              # fine tip, single-pass V-carve
+  z: 150
+
+features:
+  - type: text
+    text: "sweet dreams"
+    x: 35.0
+    y: 12.0
+    align: center
+    font: fonts/Caveat-Regular.ttf
+    size: 8.0          # cap height (mm); ~56 mm wide for "sweet dreams"
+    strategy: vcarve
