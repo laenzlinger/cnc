@@ -123,7 +123,7 @@ Small rigid CNC.
 
 | 1 x [nut_housing_adapter.stl](stls/nut_housing_adapter.stl) | 1 x [zplate.stl](stls/zplate.stl) |
 |---|---|
-| ![nut_housing_adapter.stl](stls/nut_housing_adapter.png) | ![zplate.stl](stls/zplate.png) 
+| ![nut_housing_adapter.stl](stls/nut_housing_adapter.png) | ![zplate.stl](stls/zplate.png)
 
 
 
@@ -131,7 +131,7 @@ Small rigid CNC.
 
 | 1 x [xplate.dxf](dxfs/xplate.dxf) |
 |---|
-| ![xplate.dxf](dxfs/xplate.png) 
+| ![xplate.dxf](dxfs/xplate.png)
 
 
 
@@ -139,7 +139,7 @@ Small rigid CNC.
 
 | 1 x zaxis_assembly |
 |---|
-| ![zaxis_assembled](assemblies/zaxis_assembled_tn.png) 
+| ![zaxis_assembled](assemblies/zaxis_assembled_tn.png)
 
 
 
@@ -182,7 +182,7 @@ Small rigid CNC.
 
 | 1 x [nut_housing_adapter.stl](stls/nut_housing_adapter.stl) | 1 x [waste_board.stl](stls/waste_board.stl) |
 |---|---|
-| ![nut_housing_adapter.stl](stls/nut_housing_adapter.png) | ![waste_board.stl](stls/waste_board.png) 
+| ![nut_housing_adapter.stl](stls/nut_housing_adapter.png) | ![waste_board.stl](stls/waste_board.png)
 
 
 
@@ -190,7 +190,7 @@ Small rigid CNC.
 
 | 1 x [yplate.dxf](dxfs/yplate.dxf) |
 |---|
-| ![yplate.dxf](dxfs/yplate.png) 
+| ![yplate.dxf](dxfs/yplate.png)
 
 
 
@@ -219,7 +219,7 @@ Small rigid CNC.
 
 | 1 x [frame_bottom_side.dxf](dxfs/frame_bottom_side.dxf) | 1 x [frame_left_side.dxf](dxfs/frame_left_side.dxf) | 1 x [frame_right_side.dxf](dxfs/frame_right_side.dxf) |
 |---|---|---|
-| ![frame_bottom_side.dxf](dxfs/frame_bottom_side.png) | ![frame_left_side.dxf](dxfs/frame_left_side.png) | ![frame_right_side.dxf](dxfs/frame_right_side.png) 
+| ![frame_bottom_side.dxf](dxfs/frame_bottom_side.png) | ![frame_left_side.dxf](dxfs/frame_left_side.png) | ![frame_right_side.dxf](dxfs/frame_right_side.png)
 
 
 
@@ -246,7 +246,7 @@ Small rigid CNC.
 
 | 1 x Frame_assembly | 1 x xaxis_assembly | 1 x yaxis_assembly |
 |---|---|---|
-| ![Frame_assembled](assemblies/Frame_assembled_tn.png) | ![xaxis_assembled](assemblies/xaxis_assembled_tn.png) | ![yaxis_assembled](assemblies/yaxis_assembled_tn.png) 
+| ![Frame_assembled](assemblies/Frame_assembled_tn.png) | ![xaxis_assembled](assemblies/xaxis_assembled_tn.png) | ![yaxis_assembled](assemblies/yaxis_assembled_tn.png)
 
 
 

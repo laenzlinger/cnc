@@ -27,9 +27,9 @@ import sys
 # #6-32 × 12mm countersunk + M4 washer (ø9mm OD), board 12.7mm HPL
 CASE_HOLE_X = 90.0
 CASE_HOLE_Y = 55.5
-CASE_CLEARANCE_D = 4.5   # mm — #6-32 shank clearance (helical with 4mm tool)
-CASE_CBORE_D = 10.0       # mm — counterbore for M4 washer (ø9mm + 0.5mm clearance)
-CASE_CBORE_DEPTH = 7.7    # mm — leaves 5mm below; 12mm screw → 7mm into case boss
+CASE_CLEARANCE_D = 4.5  # mm — #6-32 shank clearance (helical with 4mm tool)
+CASE_CBORE_D = 10.0  # mm — counterbore for M4 washer (ø9mm + 0.5mm clearance)
+CASE_CBORE_DEPTH = 7.7  # mm — leaves 5mm below; 12mm screw → 7mm into case boss
 
 # Carriage holes — inner X, outer Y of SBR12UU carriages, M5
 # Inner X = ±48mm, outer Y = ±88mm from wasteboard center
@@ -40,22 +40,54 @@ CARRIAGE_CLEARANCE_D = 6.0  # mm — M5 clearance, oversized for position tolera
 
 def parse_args():
     p = argparse.ArgumentParser(description="Fixture plate G-code generator")
-    p.add_argument("--tool-dia", type=float, default=4.0,
-                   help="Endmill diameter in mm (default: 4.0)")
-    p.add_argument("--feed-xy", type=float, default=800,
-                   help="Cutting feed rate XY in mm/min (default: 800)")
-    p.add_argument("--feed-z", type=float, default=150,
-                   help="Plunge feed rate Z in mm/min (default: 150)")
-    p.add_argument("--spindle-rpm", type=int, default=10000,
-                   help="Spindle speed in RPM (default: 10000)")
-    p.add_argument("--stock-thickness", type=float, default=12.7,
-                   help="MDF thickness in mm (default: 15.0)")
-    p.add_argument("--depth-per-pass", type=float, default=0.5,
-                   help="Depth of cut per pass in mm (default: 0.5)")
-    p.add_argument("--extra-depth", type=float, default=0.5,
-                   help="Extra depth below stock for clean through-cut (default: 0.5)")
-    p.add_argument("--safe-z", type=float, default=15.0,
-                   help="Safe Z height for rapids in mm (default: 15.0, must clear clamps)")
+    p.add_argument(
+        "--tool-dia",
+        type=float,
+        default=4.0,
+        help="Endmill diameter in mm (default: 4.0)",
+    )
+    p.add_argument(
+        "--feed-xy",
+        type=float,
+        default=800,
+        help="Cutting feed rate XY in mm/min (default: 800)",
+    )
+    p.add_argument(
+        "--feed-z",
+        type=float,
+        default=150,
+        help="Plunge feed rate Z in mm/min (default: 150)",
+    )
+    p.add_argument(
+        "--spindle-rpm",
+        type=int,
+        default=10000,
+        help="Spindle speed in RPM (default: 10000)",
+    )
+    p.add_argument(
+        "--stock-thickness",
+        type=float,
+        default=12.7,
+        help="MDF thickness in mm (default: 15.0)",
+    )
+    p.add_argument(
+        "--depth-per-pass",
+        type=float,
+        default=0.5,
+        help="Depth of cut per pass in mm (default: 0.5)",
+    )
+    p.add_argument(
+        "--extra-depth",
+        type=float,
+        default=0.5,
+        help="Extra depth below stock for clean through-cut (default: 0.5)",
+    )
+    p.add_argument(
+        "--safe-z",
+        type=float,
+        default=15.0,
+        help="Safe Z height for rapids in mm (default: 15.0, must clear clamps)",
+    )
     return p.parse_args()
 
 
@@ -126,7 +158,9 @@ class GCode:
         for _ in range(n_passes):
             current_z = max(current_z - a.depth_per_pass, -depth)
             self.emit(f"G1 Z{current_z:.3f} F{a.feed_z}")
-            self.emit(f"G2 X{start_x:.3f} Y{cy:.3f} I{-cut_r:.3f} J0 Z{current_z:.3f} F{a.feed_xy}")
+            self.emit(
+                f"G2 X{start_x:.3f} Y{cy:.3f} I{-cut_r:.3f} J0 Z{current_z:.3f} F{a.feed_xy}"
+            )
 
         # Spring pass at full depth
         self.emit(f"G2 X{start_x:.3f} Y{cy:.3f} I{-cut_r:.3f} J0 F{a.feed_xy}")
@@ -148,32 +182,35 @@ class GCode:
         self.emit()
 
         # Case screw holes — 4 corners + 2 center long sides
-        self.emit("(=== CASE SCREW HOLES (ø10mm counterbore 7.7mm deep + ø4.5mm through) ===)")
+        self.emit(
+            "(=== CASE SCREW HOLES (ø10mm counterbore 7.7mm deep + ø4.5mm through) ===)"
+        )
         case_positions = [
             (-CASE_HOLE_X, -CASE_HOLE_Y),
-            ( CASE_HOLE_X, -CASE_HOLE_Y),
-            ( CASE_HOLE_X,  CASE_HOLE_Y),
-            (-CASE_HOLE_X,  CASE_HOLE_Y),
-            (0,            -CASE_HOLE_Y),  # center long side
-            (0,             CASE_HOLE_Y),  # center long side
+            (CASE_HOLE_X, -CASE_HOLE_Y),
+            (CASE_HOLE_X, CASE_HOLE_Y),
+            (-CASE_HOLE_X, CASE_HOLE_Y),
+            (0, -CASE_HOLE_Y),  # center long side
+            (0, CASE_HOLE_Y),  # center long side
         ]
         for i, (x, y) in enumerate(case_positions):
-            self.helical_bore(x, y, CASE_CBORE_D, CASE_CBORE_DEPTH,
-                              f"Case hole {i+1} counterbore")
-            self.through_hole(x, y, CASE_CLEARANCE_D,
-                              f"Case hole {i+1} shank")
+            self.helical_bore(
+                x, y, CASE_CBORE_D, CASE_CBORE_DEPTH, f"Case hole {i + 1} counterbore"
+            )
+            self.through_hole(x, y, CASE_CLEARANCE_D, f"Case hole {i + 1} shank")
 
         # Carriage holes — M5 through hole (screw head sits on top)
         self.emit()
         self.emit("(=== CARRIAGE HOLES (M5 through hole) ===)")
-        for i, (x, y) in enumerate([
-            (-CARRIAGE_HOLE_X, -CARRIAGE_HOLE_Y),
-            ( CARRIAGE_HOLE_X, -CARRIAGE_HOLE_Y),
-            ( CARRIAGE_HOLE_X,  CARRIAGE_HOLE_Y),
-            (-CARRIAGE_HOLE_X,  CARRIAGE_HOLE_Y),
-        ]):
-            self.through_hole(x, y, CARRIAGE_CLEARANCE_D,
-                              f"Carriage hole {i+1}")
+        for i, (x, y) in enumerate(
+            [
+                (-CARRIAGE_HOLE_X, -CARRIAGE_HOLE_Y),
+                (CARRIAGE_HOLE_X, -CARRIAGE_HOLE_Y),
+                (CARRIAGE_HOLE_X, CARRIAGE_HOLE_Y),
+                (-CARRIAGE_HOLE_X, CARRIAGE_HOLE_Y),
+            ]
+        ):
+            self.through_hole(x, y, CARRIAGE_CLEARANCE_D, f"Carriage hole {i + 1}")
 
         self.footer()
         return "\n".join(self.lines)

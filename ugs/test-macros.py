@@ -31,13 +31,17 @@ PROBE_TIP_RADIUS = 2.0
 class SimMachine:
     """Minimal G-code interpreter for macro validation."""
 
-    def __init__(self, touch_plate_z=-30.0, touch_plate_thickness=TOUCH_PLATE_THICKNESS):
+    def __init__(
+        self, touch_plate_z=-30.0, touch_plate_thickness=TOUCH_PLATE_THICKNESS
+    ):
         self.pos = [0.0, 0.0, 0.0]  # X, Y, Z in G54 coords
         self.incremental = False
         self.g54 = [0.0, 0.0, 0.0]  # WCS offsets
-        self.touch_plate_z = touch_plate_z          # Z machine coord of touch plate top
-        self.workpiece_z = touch_plate_z - touch_plate_thickness  # Z machine coord of workpiece
-        self.min_z_reached = 0.0   # track lowest Z in G54 coords
+        self.touch_plate_z = touch_plate_z  # Z machine coord of touch plate top
+        self.workpiece_z = (
+            touch_plate_z - touch_plate_thickness
+        )  # Z machine coord of workpiece
+        self.min_z_reached = 0.0  # track lowest Z in G54 coords
         self.errors = []
         self.warnings = []
         self.history = []  # (cmd, z_machine) tuples
@@ -48,32 +52,32 @@ class SimMachine:
 
     def process(self, cmd):
         cmd = cmd.strip()
-        if not cmd or cmd.startswith(';') or cmd.startswith('('):
+        if not cmd or cmd.startswith(";") or cmd.startswith("("):
             return
 
         self.history.append(cmd)
 
         # Handle G91/G90 modal codes even if combined with other codes
-        if re.search(r'\bG91\b', cmd, re.I):
+        if re.search(r"\bG91\b", cmd, re.I):
             self.incremental = True
-        if re.search(r'\bG90\b', cmd, re.I):
+        if re.search(r"\bG90\b", cmd, re.I):
             self.incremental = False
 
         # G10 L20 — set WCS
-        m = re.match(r'.*G10\s+L20\s+P\d+\s+(.*)', cmd, re.I)
+        m = re.match(r".*G10\s+L20\s+P\d+\s+(.*)", cmd, re.I)
         if m:
-            for am in re.finditer(r'([XYZ])([+-]?\d+\.?\d*)', m.group(1), re.I):
+            for am in re.finditer(r"([XYZ])([+-]?\d+\.?\d*)", m.group(1), re.I):
                 axis = am.group(1).upper()
                 val = float(am.group(2))
-                idx = ['X','Y','Z'].index(axis)
+                idx = ["X", "Y", "Z"].index(axis)
                 self.g54[idx] = self.pos[idx] + self.g54[idx] - val
-                if axis == 'Z':
+                if axis == "Z":
                     self.pos[2] = self.machine_z() - self.g54[2]
             return
 
         # G38.x probe
-        if re.search(r'G38\.[2345]', cmd, re.I):
-            m = re.search(r'G38\.[2345]\s+Z([+-]?\d+\.?\d*)', cmd, re.I)
+        if re.search(r"G38\.[2345]", cmd, re.I):
+            m = re.search(r"G38\.[2345]\s+Z([+-]?\d+\.?\d*)", cmd, re.I)
             if m:
                 travel = float(m.group(1))
                 if self.incremental:
@@ -90,22 +94,23 @@ class SimMachine:
                 else:
                     self.pos[2] = target_z_g54
                     self.min_z_reached = min(self.min_z_reached, self.pos[2])
-                    if re.search(r'G38\.2', cmd, re.I):
+                    if re.search(r"G38\.2", cmd, re.I):
                         self.errors.append(
                             f"Probe did not trigger: {cmd} "
                             f"(target Z_machine={target_z_machine:.2f}, "
                             f"plate at Z_machine={self.touch_plate_z:.2f}, "
-                            f"current Z_machine={current_z_machine:.2f})")
+                            f"current Z_machine={current_z_machine:.2f})"
+                        )
             return
 
         # G0/G1 move
-        if re.search(r'\bG[01]\b', cmd, re.I):
+        if re.search(r"\bG[01]\b", cmd, re.I):
             # G53 overrides WCS — use machine coords directly
-            is_g53 = bool(re.search(r'\bG53\b', cmd, re.I))
-            for am in re.finditer(r'([XYZ])([+-]?\d+\.?\d*)', cmd, re.I):
+            is_g53 = bool(re.search(r"\bG53\b", cmd, re.I))
+            for am in re.finditer(r"([XYZ])([+-]?\d+\.?\d*)", cmd, re.I):
                 axis = am.group(1).upper()
                 val = float(am.group(2))
-                idx = ['X','Y','Z'].index(axis)
+                idx = ["X", "Y", "Z"].index(axis)
                 if is_g53:
                     # G53: value is machine coord, convert to G54
                     self.pos[idx] = val - self.g54[idx]
@@ -137,11 +142,11 @@ def run_macro(name, gcode, touch_plate_z):
 
     # For probe macros, start tool 25mm above touch plate (as per workflow)
     # This simulates the user jogging to within 30mm of the plate
-    if any(c for c in gcode.split(';') if 'G38' in c.upper()):
+    if any(c for c in gcode.split(";") if "G38" in c.upper()):
         sim.pos[2] = (touch_plate_z + 25.0) - sim.g54[2]  # 25mm above plate in G54
 
     # Split on semicolons (UGS macro separator)
-    commands = [c.strip() for c in gcode.split(';') if c.strip()]
+    commands = [c.strip() for c in gcode.split(";") if c.strip()]
 
     for cmd in commands:
         sim.process(cmd)
@@ -151,10 +156,18 @@ def run_macro(name, gcode, touch_plate_z):
 
 def main():
     p = argparse.ArgumentParser(description="Test UGS macros against mock machine")
-    p.add_argument("--touch-plate-z", type=float, default=-30.0,
-                   help="Touch plate top Z in machine coords (default: -30.0)")
-    p.add_argument("--config", type=str, default=str(UGS_CONFIG),
-                   help=f"UGS config file (default: {UGS_CONFIG})")
+    p.add_argument(
+        "--touch-plate-z",
+        type=float,
+        default=-30.0,
+        help="Touch plate top Z in machine coords (default: -30.0)",
+    )
+    p.add_argument(
+        "--config",
+        type=str,
+        default=str(UGS_CONFIG),
+        help=f"UGS config file (default: {UGS_CONFIG})",
+    )
     args = p.parse_args()
 
     config_path = Path(args.config)
@@ -164,7 +177,7 @@ def main():
 
     with open(config_path) as f:
         # UGS JSON may contain NaN — handle it
-        content = f.read().replace(': NaN', ': null')
+        content = f.read().replace(": NaN", ": null")
         config = json.loads(content)
 
     macros = config.get("macros", {})
@@ -174,7 +187,9 @@ def main():
 
     print(f"Testing {len(macros)} macros (touch plate Z={args.touch_plate_z}mm)")
     print(f"  Touch plate thickness: {TOUCH_PLATE_THICKNESS}mm")
-    print(f"  Workpiece surface Z: {args.touch_plate_z - TOUCH_PLATE_THICKNESS:.2f}mm (machine coords)")
+    print(
+        f"  Workpiece surface Z: {args.touch_plate_z - TOUCH_PLATE_THICKNESS:.2f}mm (machine coords)"
+    )
     print()
 
     all_ok = True
@@ -188,7 +203,9 @@ def main():
         status = "✓" if not errors else "✗"
         print(f"  {status} Macro {key}: {name}")
         print(f"    G-code: {gcode}")
-        print(f"    Final Z (G54): {sim.pos[2]:.3f}mm  Min Z reached: {sim.min_z_reached:.3f}mm")
+        print(
+            f"    Final Z (G54): {sim.pos[2]:.3f}mm  Min Z reached: {sim.min_z_reached:.3f}mm"
+        )
 
         for w in warnings:
             print(f"    ⚠ {w}")

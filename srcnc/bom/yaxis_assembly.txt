@@ -5,8 +5,8 @@ Vitamins:
   1 BF10 floating ball screw support
   1 Leadscrew Nut for SFU1204
   1 Leadscrew 12 x 550mm, 4mm lead, 1 starts
- 24 Nut M4 x 3.2mm 
-  6 Nut M5 x 4mm 
+ 24 Nut M4 x 3.2mm
+  6 Nut M5 x 4mm
   1 Leadscrew Nut Housing
   4 SBR12UU bearing block
   2 SBR12 rail, length 550mm

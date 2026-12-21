@@ -17,28 +17,28 @@ import math
 import re
 from dataclasses import dataclass
 
-T        = 10.0
-W        = 70.0
-LEAN     = 20.0
-PHI      = 90.0 - LEAN
-THETA    = 90.0 - PHI / 2.0          # mitre, deg from square (55)
-DB       = 70.0                      # base, outer corner -> back edge
-DB_ROUND = 62.0                      # round: shorter base, fits a 200 mm blank
-CORNER_R = 5.0                       # top corners (half style)
-BACK_R   = 5.0                       # back corners of the base
-KERF     = 3.0                       # mitre saw kerf
+T = 10.0
+W = 70.0
+LEAN = 20.0
+PHI = 90.0 - LEAN
+THETA = 90.0 - PHI / 2.0  # mitre, deg from square (55)
+DB = 70.0  # base, outer corner -> back edge
+DB_ROUND = 62.0  # round: shorter base, fits a 200 mm blank
+CORNER_R = 5.0  # top corners (half style)
+BACK_R = 5.0  # back corners of the base
+KERF = 3.0  # mitre saw kerf
 
-MIN_MARGIN = 3.0                    # part edge -> blank edge, at least
-BLANK    = (200.0, 80.0)             # default stock: 2 x 40x10x200 oak, edge-glued
+MIN_MARGIN = 3.0  # part edge -> blank edge, at least
+BLANK = (200.0, 80.0)  # default stock: 2 x 40x10x200 oak, edge-glued
 
-POCK_D   = 56.2                      # seat (puck 55.50)
+POCK_D = 56.2  # seat (puck 55.50)
 POCK_DEP = 3.0
-CABLE_W  = 7.0                       # > USB-C plug body 6.49
-SLOT_IN  = 3.0                       # slot starts inside the seat rim
-SLOT_L   = 16.0                      # > USB-C plug body 12.35
+CABLE_W = 7.0  # > USB-C plug body 6.49
+SLOT_IN = 3.0  # slot starts inside the seat rim
+SLOT_L = 16.0  # > USB-C plug body 12.35
 
-PUCK_TO_BOTTOM = 105.0               # puck centre -> outer bottom corner, along the face
-TEXT_BELOW_PUCK = 91.0               # engraving centre below the puck centre
+PUCK_TO_BOTTOM = 105.0  # puck centre -> outer bottom corner, along the face
+TEXT_BELOW_PUCK = 91.0  # engraving centre below the puck centre
 
 STYLES = ("half", "round")
 
@@ -46,21 +46,21 @@ STYLES = ("half", "round")
 @dataclass(frozen=True)
 class Geometry:
     style: str
-    pock_x: float        # puck centre below the top edge
-    hu: float            # upright length, top edge -> outer bottom corner
-    top_r: float         # top corner radius (W/2 = full semicircle)
-    db: float            # base length
+    pock_x: float  # puck centre below the top edge
+    hu: float  # upright length, top edge -> outer bottom corner
+    top_r: float  # top corner radius (W/2 = full semicircle)
+    db: float  # base length
 
     @property
-    def shift(self):     # long face overhangs the short face by this
+    def shift(self):  # long face overhangs the short face by this
         return T * math.tan(math.radians(THETA))
 
     @property
-    def kx(self):        # kerf along X on a face
+    def kx(self):  # kerf along X on a face
         return KERF / math.cos(math.radians(THETA))
 
     @property
-    def length(self):    # part length (flat)
+    def length(self):  # part length (flat)
         return self.hu - self.shift + self.kx + self.db
 
     @property
@@ -85,7 +85,7 @@ def geometry(style: str = "half") -> Geometry:
 
 
 def parse_blank(s: str) -> tuple[float, float]:
-    """"200x80" -> (200.0, 80.0): blank length x width (mm)."""
+    """ "200x80" -> (200.0, 80.0): blank length x width (mm)."""
     try:
         bl, bw = (float(v) for v in s.lower().split("x"))
     except ValueError:
@@ -104,7 +104,8 @@ def margins(g: Geometry, blank: tuple[float, float]) -> tuple[float, float]:
     if ml < need or mw < need:
         raise SystemExit(
             f"blank {blank[0]:g} x {blank[1]:g} too small for the {g.style} part "
-            f"{g.length:.1f} x {W:g} (needs >= {g.length + 2 * need:.1f} x {W + 2 * need:.1f})")
+            f"{g.length:.1f} x {W:g} (needs >= {g.length + 2 * need:.1f} x {W + 2 * need:.1f})"
+        )
     return ml, mw
 
 

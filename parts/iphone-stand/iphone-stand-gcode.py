@@ -30,14 +30,17 @@ import math
 import stand
 from stand import BACK_R, CABLE_W, LEAN, POCK_D, POCK_DEP, THETA, T, W
 
-MAX_X_BLANK = 200.0   # X travel is 220 mm: longer blanks go along Y (auto)
+MAX_X_BLANK = 200.0  # X travel is 220 mm: longer blanks go along Y (auto)
 
 
 def parse_args():
     p = argparse.ArgumentParser(description="MagSafe iPhone stand G-code generator")
     p.add_argument("--style", choices=stand.STYLES, default="half")
-    p.add_argument("--tool-name", default="Green_4mm_1F_Endmill",
-                   help="bit from tools/Bit/ (header comment only)")
+    p.add_argument(
+        "--tool-name",
+        default="Green_4mm_1F_Endmill",
+        help="bit from tools/Bit/ (header comment only)",
+    )
     p.add_argument("--tool-dia", type=float, default=4.0)
     p.add_argument("--feed-xy", type=float, default=720)
     p.add_argument("--feed-z", type=float, default=150)
@@ -45,14 +48,27 @@ def parse_args():
     p.add_argument("--depth-per-pass", type=float, default=1.0)
     p.add_argument("--stepover", type=float, default=0.6, help="fraction of tool dia")
     p.add_argument("--safe-z", type=float, default=10.0)
-    p.add_argument("--through", type=float, default=0.5,
-                   help="cut below the stock (mm); covers ~0.2 mm of double-sided tape")
-    p.add_argument("--blank", default="{:g}x{:g}".format(*stand.BLANK),
-                   help="stock LENGTHxWIDTH (mm); the part is centred on it")
-    p.add_argument("--long-axis", choices=("x", "y", "auto"), default="auto",
-                   help=f"machine axis along the blank's length (auto: y if > {MAX_X_BLANK:g} mm)")
+    p.add_argument(
+        "--through",
+        type=float,
+        default=0.5,
+        help="cut below the stock (mm); covers ~0.2 mm of double-sided tape",
+    )
+    p.add_argument(
+        "--blank",
+        default="{:g}x{:g}".format(*stand.BLANK),
+        help="stock LENGTHxWIDTH (mm); the part is centred on it",
+    )
+    p.add_argument(
+        "--long-axis",
+        choices=("x", "y", "auto"),
+        default="auto",
+        help=f"machine axis along the blank's length (auto: y if > {MAX_X_BLANK:g} mm)",
+    )
     p.add_argument("--tab-w", type=float, default=6.0, help="tab width (mm)")
-    p.add_argument("--tab-h", type=float, default=1.0, help="tab height left standing (mm)")
+    p.add_argument(
+        "--tab-h", type=float, default=1.0, help="tab height left standing (mm)"
+    )
     return p.parse_args()
 
 
@@ -147,7 +163,7 @@ class GCode:
         while r > self.r * 0.9:
             radii.append(r)
             r -= step
-        radii.append(self.r * 0.5)               # last ring clears the centre
+        radii.append(self.r * 0.5)  # last ring clears the centre
 
         self.e()
         self.e(f"(=== 1. PUCK SEAT: half-disc d{dia:g} x {depth:g} deep ===)")
@@ -158,9 +174,9 @@ class GCode:
             for i, r in enumerate(radii):
                 if i:
                     self.e(f"G1 {self.xy(cx, cy + (-r if ccw else r))} F{a.feed_xy:g}")
-                if ccw:   # bottom -> top through +X
+                if ccw:  # bottom -> top through +X
                     self.e(f"G3 {self.xy(cx, cy + r)} I0 J{self.f(r)} F{a.feed_xy:g}")
-                else:     # top -> bottom through +X
+                else:  # top -> bottom through +X
                     self.e(f"G2 {self.xy(cx, cy - r)} I0 J{self.f(-r)} F{a.feed_xy:g}")
                 ccw = not ccw
 
@@ -170,7 +186,9 @@ class GCode:
         r_max = dia / 2.0 - self.r
         step = a.tool_dia * a.stepover
         n = max(1, math.ceil(r_max / step))
-        radii = [r_max * i / n for i in range(1, n + 1)]   # first ring <= step clears the centre
+        radii = [
+            r_max * i / n for i in range(1, n + 1)
+        ]  # first ring <= step clears the centre
 
         self.e()
         self.e(f"(=== 1. PUCK SEAT: round pocket d{dia:g} x {depth:g} deep ===)")
@@ -186,7 +204,7 @@ class GCode:
         """Closed slot X x0..x1 with round ends: centre line + one contour per level."""
         a = self.a
         o = width / 2.0 - self.r
-        xa, xb = x0 + width / 2.0, x1 - width / 2.0     # centres of the round ends
+        xa, xb = x0 + width / 2.0, x1 - width / 2.0  # centres of the round ends
         self.e()
         self.e(f"(=== 2. CABLE SLOT: W{width:g} through, part X{x0:g}..{x1:g} ===)")
         for z in levels(depth, a.depth_per_pass):
@@ -209,9 +227,9 @@ class GCode:
         r = self.r
         L, rt = g.length, g.top_r
         tab_z = -(T - a.tab_h)
-        x0, x1 = rt, L - BACK_R                  # straight part of the long sides
+        x0, x1 = rt, L - BACK_R  # straight part of the long sides
         tabs = [x0 + (x1 - x0) * f for f in (0.2, 0.8)]
-        half = a.tab_w / 2.0 + r                 # tool centre clears the tab
+        half = a.tab_w / 2.0 + r  # tool centre clears the tab
 
         # path: ("L", x, y) / ("A", x, y, cx, cy) in part coordinates
         path = [
@@ -237,13 +255,19 @@ class GCode:
             for seg in path:
                 if seg[0] == "A":
                     _, ex, ey, cx, cy = seg
-                    self.e(f"G3 {self.xy(ex, ey)} I{self.f(cx - x)} J{self.f(cy - y)} F{a.feed_xy:g}")
+                    self.e(
+                        f"G3 {self.xy(ex, ey)} I{self.f(cx - x)} J{self.f(cy - y)} F{a.feed_xy:g}"
+                    )
                     x, y = ex, ey
                     continue
                 _, ex, ey = seg
-                if abs(ex - x) < 1e-9 and abs(ey - y) < 1e-9:   # zero-length (semicircle top)
+                if (
+                    abs(ex - x) < 1e-9 and abs(ey - y) < 1e-9
+                ):  # zero-length (semicircle top)
                     continue
-                if z < tab_z and ey == y and ey in (-r, W + r):   # long side: hop the tabs
+                if (
+                    z < tab_z and ey == y and ey in (-r, W + r)
+                ):  # long side: hop the tabs
                     d = 1 if ex > x else -1
                     for t in sorted(tabs, key=lambda v: d * v):
                         t0, t1 = t - d * half, t + d * half
