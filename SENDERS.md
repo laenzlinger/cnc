@@ -38,6 +38,7 @@ Source of truth: [`gsender/macros.json`](gsender/macros.json)
 | 4 | Park | `G90 G53 G0 Z0; G53 G0 X-218 Y-378` |
 | 5 | Tool Change | `G90 G53 G0 Z0; G53 G0 X-110 Y-378` |
 | 6 | Center | `G90 G53 G0 Z0; G53 G0 X-110 Y-190` |
+| 7 | Probe XYZ (plate hole) | Hole-centre probe, see below |
 
 ### XYZ touch plate
 
@@ -60,6 +61,17 @@ XY thickness **10**, plate **50 × 50**.
 2. Jog the bit above the plate near the corner
 3. Probe widget → XYZ, enter the bit diameter
 4. Dry-run first with the bit raised to check the moves next to the plate
+
+### Probe XYZ workflow (hole, macro 7)
+The hole centre sits exactly over the stock corner (2.5 mm wall + 7.5 mm
+radius = 10 mm lip width), so it is the XY zero. Independent of bit
+diameter. Requires grblHAL NGC expressions (untested).
+1. Hook the lips over a **front** stock corner (left or right)
+2. Jog the bit roughly centred above the hole, less than 20mm above
+3. Run macro 7: Z on the body 15mm behind the hole, then X and Y walls
+   3mm below the top
+4. Ends at Z15; the debug message shows the approx. bit diameter as a check
+5. Bit must be < 12mm; first run on scrap with a hand on feed hold
 
 ### Probe Z workflow (flipped, anywhere)
 Use after a tool change or when no stock corner is available.

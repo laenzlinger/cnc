@@ -34,5 +34,11 @@
   "content": "G90 G53 G0 Z-2\nG53 G0 X110 Y190",
   "description": "Z top, move to build area center",
   "id": "a1b2c3d4-0001-4000-8000-000000000006"
+ },
+ {
+  "name": "Probe XYZ (plate hole)",
+  "content": "(XYZ plate: zero XYZ at hole centre = stock corner, front corners)\nG21 G91\n(Z on the body, 15 mm behind the hole)\nG0 Y15\nG38.2 Z-25 F100\nG0 Z2\nG38.2 Z-5 F20\n#100 = #5063\nG0 Z2\nG0 Y-15\n(into the hole, 3 mm below the top)\nG38.3 Z-5 F200\n(X walls)\nG38.2 X-10 F60\n#101 = #5061\nG0 X1\nG38.2 X20 F60\n#102 = #5061\nG0 X-1\nG0 X[[#101+#102]/2 - #5420]\n(Y walls)\nG38.2 Y-10 F60\n#103 = #5062\nG0 Y1\nG38.2 Y20 F60\n#104 = #5062\nG0 Y-1\nG0 Y[[#103+#104]/2 - #5421]\n#105 = [15 - [#104-#103]]\n(debug, approx bit dia #105)\nG10 L20 P1 X0 Y0 Z[#5422 - #100 + 5]\n(retract to Z15, clear of the plate)\nG0 Z13\nG90",
+  "description": "Lips down on a front stock corner, bit roughly centred above the 15mm hole (<20mm above). Needs grblHAL expressions. Bit < 12mm.",
+  "id": "a1b2c3d4-0001-4000-8000-000000000007"
  }
 ]
