@@ -23,21 +23,27 @@
  * Frame of the flat board: X along the board, X=0 at the upright's top edge,
  * Y centred, Z=0 bottom face, Z=T top face (front of the upright).
  *
- * view = "assembled" | "flat" | "upright" | "base" | "exploded"
+ * style = "half"  : puck centre on the top edge, half-disc seat, R5 corners
+ *         "round" : puck fully seated, semicircular top concentric with it;
+ *                   upright longer by W/2 so puck, phone and text keep their
+ *                   heights (geometry shared with the G-code in stand.py)
+ * view  = "assembled" | "flat" | "upright" | "base" | "exploded"
  */
 
 use <../../../plates/fonts/Caveat-Regular.ttf>
 
 // === PARAMETERS ===
 
-T      = 6;                  // board thickness (mm)
+style = "half";            // "half" | "round"
+
+T      = 10;                 // board thickness (mm)
 W      = 70;                 // stand width (mm)
 LEAN   = 20;                 // upright lean back from vertical (deg)
 PHI    = 90 - LEAN;          // included angle upright/base (deg)
 THETA  = 90 - PHI/2;         // mitre angle from square (deg) -> 55
 
-HU     = 105;                // upright, outer corner -> top edge (front face)
-DB     = 70;                 // base, outer corner -> back edge (bottom face)
+PUCK_TO_BOTTOM = 105;        // puck centre -> outer bottom corner (front face)
+DB     = style == "round" ? 62 : 70;  // base, outer corner -> back edge (bottom face)
 CORNER_R = 5;                // rounded top corners (upright)
 BACK_R   = 5;                // rounded back corners (base)
 
@@ -46,7 +52,9 @@ PUCK_D   = 55.5;
 PUCK_T   = 4.37;
 POCK_D   = 56.2;             // seat diameter (slip fit)
 POCK_DEP = 3.0;              // seat depth
-POCK_X   = 0;                // puck centre from the top edge; 0 -> half-disc seat
+POCK_X   = style == "round" ? W/2 : 0;   // puck centre below the top edge
+HU       = PUCK_TO_BOTTOM + POCK_X;     // upright, outer corner -> top edge
+TOP_R    = style == "round" ? W/2 : CORNER_R;   // W/2 = semicircular top
 
 // cable slot: closed, through. The cable (Ø3.05) leaves the puck radially at the
 // rim, bends back into the slot and runs out behind. The USB-C plug body
@@ -61,7 +69,7 @@ SLOT_X1   = SLOT_X0 + SLOT_L;
 // plates -> iphone-stand-engrave.py: keep text, size and position in sync)
 ENGRAVE_TEXT = "sweet dreams";   // "" = none
 ENGRAVE_SIZE = 8;
-ENGRAVE_X    = 91;               // text centre below the top edge
+ENGRAVE_X    = POCK_X + 91;      // text centre below the top edge
 ENGRAVE_DEP  = 0.8;
 
 KERF = 3;                    // width of the mitre cut (saw blade kerf)
@@ -112,7 +120,7 @@ module upright_features() {
         translate([SLOT_X0 + CABLE_W/2, 0, -1]) cylinder(d = CABLE_W, h = T + 2);
         translate([SLOT_X1 - CABLE_W/2, 0, -1]) cylinder(d = CABLE_W, h = T + 2);
     }
-    rounded_corners(0, CORNER_R);
+    rounded_corners(0, TOP_R);
     // engraving: text "up" = towards the top edge (-X), reads left->right on +Y
     if (ENGRAVE_TEXT != "")
         translate([ENGRAVE_X, 0, T - ENGRAVE_DEP]) rotate([0, 0, 90])

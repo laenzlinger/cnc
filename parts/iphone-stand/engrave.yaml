@@ -14,11 +14,11 @@ tool:
   vbit_angle: 30       # 30 deg V-bit, sharp tip
   vbit_depth_max: 2.0  # 30 deg needs ~1.7 mm for the 0.9 mm wide strokes
   end_mill_dia: 4.0
-  spindle_rpm: 18000
+  spindle_rpm: 12000  # the router's max (SENDERS.md)
 
 feeds:
-  xy: 600              # fine tip, single-pass V-carve
-  z: 150
+  xy: 400              # oak, fine tip, single-pass V-carve, 12000 rpm
+  z: 100
 
 features:
   - type: text

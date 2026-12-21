@@ -7,7 +7,7 @@ rotates and moves its G-code into the frame of iphone-stand-gcode.py:
 
     plates band frame  x -> along the text (reading direction), y -> up
     stand part frame   X along the board, X=0 = upright top edge; Y 0..W
-    G-code origin      blank corner = part + MARGIN
+    G-code origin      blank corner (--blank LxW, part centred)
 
 The text's "up" points to the upright's top edge (-X), so it reads upright on
 the assembled stand:  X = X_TOP + BAND_H - y,  Y = x  (a rotation, no mirror).
@@ -15,11 +15,12 @@ the assembled stand:  X = X_TOP + BAND_H - y,  Y = x  (a rotation, no mirror).
 With --sand-allowance every cut goes deeper by the layer that is sanded off
 after filling the lines with colour, so the lines end up at the design width.
 
+Use the same --style/--blank/--long-axis as iphone-stand-gcode.py.
 Run it BEFORE iphone-stand.nc (same origin), with the V-bit, while the top face
 is still uncut and fully supported.
 
 Usage:
-    python3 iphone-stand-engrave.py > iphone-stand-engrave.nc
+    python3 iphone-stand-engrave.py [--style half|round] > iphone-stand-engrave.nc
 """
 
 import argparse
@@ -31,6 +32,8 @@ from pathlib import Path
 
 import yaml
 
+import stand
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -39,13 +42,17 @@ def parse_args():
     p.add_argument("--config", default=str(HERE / "engrave.yaml"))
     p.add_argument("--plates", default=str(HERE / "../../../plates"),
                    help="path to the plates project (with its .venv)")
-    p.add_argument("--x-center", type=float, default=91.0,
-                   help="text centre, mm from the upright's top edge (joint at 105)")
+    p.add_argument("--style", choices=stand.STYLES, default="half")
+    p.add_argument("--x-center", type=float, default=None,
+                   help=f"text centre, mm from the upright's top edge "
+                        f"(default: {stand.TEXT_BELOW_PUCK:g} below the puck centre)")
     p.add_argument("--sand-allowance", type=float, default=0.3,
                    help="cut this much deeper everywhere: the surface you sand off "
                         "after filling the lines with colour (mm)")
-    p.add_argument("--margin", type=float, default=8.0,
-                   help="blank margin; must match iphone-stand-gcode.py --margin")
+    p.add_argument("--blank", default="{:g}x{:g}".format(*stand.BLANK),
+                   help="stock LENGTHxWIDTH; must match iphone-stand-gcode.py")
+    p.add_argument("--long-axis", choices=("x", "y", "auto"), default="auto",
+                   help="must match iphone-stand-gcode.py (auto: y for long blanks)")
     return p.parse_args()
 
 
@@ -59,7 +66,7 @@ def run_plates(plates: Path, config: Path) -> str:
         return (Path(tmp) / f"{config.stem}.nc").read_text()
 
 
-def place(gcode: str, x_top: float, band_h: float, margin: float, sand: float) -> list[str]:
+def place(gcode: str, x_top: float, band_h: float, ml: float, mw: float, sand: float) -> list[str]:
     out = []
     x = y = 0.0
     for line in gcode.splitlines():
@@ -77,7 +84,7 @@ def place(gcode: str, x_top: float, band_h: float, margin: float, sand: float) -
         if mx or my:
             x = float(mx.group(1)) if mx else x
             y = float(my.group(1)) if my else y
-            nx, ny = margin + x_top + band_h - y, margin + x
+            nx, ny = ml + x_top + band_h - y, mw + x
             s = re.sub(r"\s*[XY]-?\d+\.?\d*", "", s)
             g, _, rest = s.partition(" ")
             s = f"{g} X{nx:.3f} Y{ny:.3f} {rest}".rstrip()
@@ -93,17 +100,31 @@ def main():
     config = Path(a.config).resolve()
     conf = yaml.safe_load(config.read_text())
     band_h = float(conf["plate"]["height"])
-    x_top = a.x_center - band_h / 2.0
+    g = stand.geometry(a.style)
+    x_center = g.text_x if a.x_center is None else a.x_center
+    x_top = x_center - band_h / 2.0
+    blank = stand.parse_blank(a.blank)
+    ml, mw = stand.margins(g, blank)
+    blank_len = blank[0]
+    axis = a.long_axis if a.long_axis != "auto" else ("y" if blank_len > 200.0 else "x")
     texts = ", ".join(f'"{f["text"]}"' for f in conf["features"] if f.get("type") == "text")
 
-    body = place(run_plates(Path(a.plates).resolve(), config), x_top, band_h, a.margin,
+    body = place(run_plates(Path(a.plates).resolve(), config), x_top, band_h, ml, mw,
                  a.sand_allowance)
-    print("(MagSafe iPhone stand - V-carve engraving, run BEFORE iphone-stand.nc)")
+    if axis == "y":
+        body = stand.long_axis_y(body, blank_len)
+    print(f"(MagSafe iPhone stand, style {a.style} - V-carve engraving)")
+    print("(Run BEFORE the flat-board ops, same origin)")
     print(f"(Text {texts})")
-    print(f"(centre {a.x_center:g} mm below the part's top edge)")
+    print(f"(centre {x_center:g} mm below the part's top edge)")
     print(f"(Tool: {conf['tool']['vbit_angle']} deg V-bit, sharp tip)")
     print(f"(+{a.sand_allowance:g} mm deeper: sanding allowance for colour fill)")
-    print("(Origin: X0 Y0 = blank corner, Z0 = top face)")
+    if axis == "y":
+        print("(LONG AXIS ALONG MACHINE Y, as plates swap_xy:)")
+        print("(X0 Y0 = blank corner at the BASE end; upright top at +Y)")
+    else:
+        print("(X0 Y0 = blank corner at the UPRIGHT end)")
+    print("(Z0 = top face)")
     print("(Re-probe Z after the tool change)")
     print("\n".join(body))
 

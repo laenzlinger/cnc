@@ -5,71 +5,61 @@ Generate G-code for the flat machining of the MagSafe iPhone stand.
 All operations run on an oversize blank, top face (= the upright's front and
 the base's top) facing up:
 
-  1. puck seat      — half-disc pocket at the upright's top edge
+  1. puck seat      — half-disc at the top edge (--style half) or a full
+                      round pocket (--style round)
   2. cable slot     — closed through-slot at the puck's bottom rim
-  3. outline        — the part's full outline with rounded corners (top and
-                      back), through, with holding tabs
+  3. outline        — the part's full outline, through, with holding tabs:
+                      R5 corners, or a semicircular top (round)
 
-The mitre (THETA from square) is cut afterwards, see README.
+The mitre (THETA from square) is cut afterwards, see README. Geometry lives in
+stand.py (keep in sync with iphone-stand.scad).
 
 Frames:
-    part   X 0..L along the board (X=0 = upright top edge, mitre at X=HU on
-           the top face), Y 0..W, as in iphone-stand.scad (Y shifted)
-    G-code origin = the blank's corner: part X/Y + MARGIN.  Z0 = top face.
+    part   X 0..L along the board (X=0 = upright top edge), Y 0..W
+    blank  --blank LxW, part centred; G-code origin = the blank's corner, Z0 = top face
+    --long-axis y rotates the program so the blank's length runs along machine
+    Y (same convention as plates' swap_xy), for blanks longer than X travel.
 
 Usage:
-    python3 iphone-stand-gcode.py > iphone-stand.nc
+    python3 iphone-stand-gcode.py [--style half|round] > iphone-stand.nc
 """
 
 import argparse
 import math
 
-# === GEOMETRY (keep in sync with iphone-stand.scad) ===
-T        = 6.0
-W        = 70.0
-LEAN     = 20.0
-PHI      = 90.0 - LEAN
-THETA    = 90.0 - PHI / 2.0          # 55 deg from square
-HU       = 105.0
-DB       = 70.0
-CORNER_R = 5.0                       # top corners (upright)
-BACK_R   = 5.0                       # back corners (base)
-KERF     = 3.0
+import stand
+from stand import BACK_R, CABLE_W, LEAN, POCK_D, POCK_DEP, THETA, T, W
 
-POCK_D   = 56.2
-POCK_DEP = 3.0
-POCK_X   = 0.0
-
-CABLE_W  = 7.0                       # > USB-C plug body 6.49
-SLOT_IN  = 3.0
-SLOT_L   = 16.0                      # > USB-C plug body 12.35
-SLOT_X0  = POCK_X + POCK_D / 2.0 - SLOT_IN
-SLOT_X1  = SLOT_X0 + SLOT_L
-
-SHIFT = T * math.tan(math.radians(THETA))
-KX    = KERF / math.cos(math.radians(THETA))
-L     = HU - SHIFT + KX + DB
-CY    = W / 2.0
+MAX_X_BLANK = 200.0   # X travel is 220 mm: longer blanks go along Y (auto)
 
 
 def parse_args():
     p = argparse.ArgumentParser(description="MagSafe iPhone stand G-code generator")
+    p.add_argument("--style", choices=stand.STYLES, default="half")
     p.add_argument("--tool-name", default="Green_4mm_1F_Endmill",
                    help="bit from tools/Bit/ (header comment only)")
     p.add_argument("--tool-dia", type=float, default=4.0)
-    p.add_argument("--feed-xy", type=float, default=900)
-    p.add_argument("--feed-z", type=float, default=200)
+    p.add_argument("--feed-xy", type=float, default=720)
+    p.add_argument("--feed-z", type=float, default=150)
     p.add_argument("--spindle-rpm", type=int, default=12000)
     p.add_argument("--depth-per-pass", type=float, default=1.0)
     p.add_argument("--stepover", type=float, default=0.6, help="fraction of tool dia")
     p.add_argument("--safe-z", type=float, default=10.0)
     p.add_argument("--through", type=float, default=0.5,
                    help="cut below the stock (mm); covers ~0.2 mm of double-sided tape")
-    p.add_argument("--margin", type=float, default=8.0,
-                   help="blank oversize on every side (mm), >= tool dia + 2")
+    p.add_argument("--blank", default="{:g}x{:g}".format(*stand.BLANK),
+                   help="stock LENGTHxWIDTH (mm); the part is centred on it")
+    p.add_argument("--long-axis", choices=("x", "y", "auto"), default="auto",
+                   help=f"machine axis along the blank's length (auto: y if > {MAX_X_BLANK:g} mm)")
     p.add_argument("--tab-w", type=float, default=6.0, help="tab width (mm)")
-    p.add_argument("--tab-h", type=float, default=1.5, help="tab height left standing (mm)")
+    p.add_argument("--tab-h", type=float, default=1.0, help="tab height left standing (mm)")
     return p.parse_args()
+
+
+def long_axis(a, g) -> str:
+    if a.long_axis != "auto":
+        return a.long_axis
+    return "y" if stand.parse_blank(a.blank)[0] > MAX_X_BLANK else "x"
 
 
 def levels(depth, step):
@@ -80,8 +70,11 @@ def levels(depth, step):
 class GCode:
     def __init__(self, a):
         self.a = a
+        self.g = stand.geometry(a.style)
         self.r = a.tool_dia / 2.0
-        self.m = a.margin
+        self.blank = stand.parse_blank(a.blank)
+        self.ml, self.mw = stand.margins(self.g, self.blank)
+        self.axis = long_axis(a, self.g)
         self.lines = []
 
     def e(self, s=""):
@@ -95,21 +88,27 @@ class GCode:
         """Part coordinates -> G-code words (shifted to the blank corner)."""
         w = []
         if x is not None:
-            w.append(f"X{self.f(x + self.m)}")
+            w.append(f"X{self.f(x + self.ml)}")
         if y is not None:
-            w.append(f"Y{self.f(y + self.m)}")
+            w.append(f"Y{self.f(y + self.mw)}")
         return " ".join(w)
 
     def header(self):
-        a = self.a
-        self.e("(MagSafe iPhone stand - flat board ops)")
-        self.e("(Origin: X0 Y0 = blank corner, Z0 = top face)")
-        self.e(f"(Blank {L + 2 * self.m:.1f} x {W + 2 * self.m:.1f} x {T:g} mm; "
-               f"part {L:.1f} x {W:g} at offset {self.m:g}/{self.m:g})")
+        a, g = self.a, self.g
+        bl, bw = self.blank
+        self.e(f"(MagSafe iPhone stand, style {g.style} - flat board ops)")
+        self.e(f"(Blank {bl:.1f} x {bw:.1f} x {T:g} mm; part {g.length:.1f} x {W:g})")
+        if self.axis == "y":
+            self.e("(LONG AXIS ALONG MACHINE Y, as plates swap_xy:)")
+            self.e("(X0 Y0 = blank corner at the BASE end; upright top at +Y)")
+        else:
+            self.e("(Long axis along machine X:)")
+            self.e("(X0 Y0 = blank corner at the UPRIGHT end)")
+        self.e("(Z0 = top face)")
         self.e(f"(Lean {LEAN:g} deg; mitre {THETA:g} deg from square,)")
-        self.e(f"({HU:g} mm from the part's top edge, on the top face)")
-        self.e(f"(Tool: {a.tool_name}, {a.tool_dia:g}mm flat endmill, "
-               f"{a.spindle_rpm} rpm, F{a.feed_xy:g}/{a.feed_z:g})")
+        self.e(f"({g.hu:g} mm from the part's top edge, on the top face)")
+        self.e(f"(Tool: {a.tool_name}, {a.tool_dia:g}mm flat endmill,)")
+        self.e(f"({a.spindle_rpm} rpm, F{a.feed_xy:g}/{a.feed_z:g})")
         self.e(f"(Ops 2+3 cut THROUGH, {a.through:g} mm below the stock.)")
         self.e("(Double-sided tape under the whole part; tabs as backup)")
         self.e()
@@ -165,6 +164,23 @@ class GCode:
                     self.e(f"G2 {self.xy(cx, cy - r)} I0 J{self.f(-r)} F{a.feed_xy:g}")
                 ccw = not ccw
 
+    def round_pocket(self, cx, cy, dia, depth):
+        """Full round pocket: plunge at the centre, concentric circles outwards."""
+        a = self.a
+        r_max = dia / 2.0 - self.r
+        step = a.tool_dia * a.stepover
+        n = max(1, math.ceil(r_max / step))
+        radii = [r_max * i / n for i in range(1, n + 1)]   # first ring <= step clears the centre
+
+        self.e()
+        self.e(f"(=== 1. PUCK SEAT: round pocket d{dia:g} x {depth:g} deep ===)")
+        for z in levels(depth, a.depth_per_pass):
+            self.go(cx, cy)
+            self.plunge(z)
+            for r in radii:
+                self.e(f"G1 {self.xy(cx + r, cy)} F{a.feed_xy:g}")
+                self.e(f"G3 {self.xy(cx + r, cy)} I{self.f(-r)} J0 F{a.feed_xy:g}")
+
     # 2 -----------------------------------------------------------------
     def slot(self, x0, x1, cy, width, depth):
         """Closed slot X x0..x1 with round ends: centre line + one contour per level."""
@@ -186,30 +202,33 @@ class GCode:
 
     # 3 -----------------------------------------------------------------
     def outline(self, depth):
-        """Outside profile of the L x W part, corners rounded (CORNER_R at X=0,
-        BACK_R at X=L), CCW (conventional), tabs on the two long sides."""
-        a = self.a
+        """Outside profile of the L x W part, CCW (conventional), tabs on the two
+        long sides. Top corners R = top_r (W/2 makes the top a semicircle: the
+        two corner arcs meet), back corners R = BACK_R."""
+        a, g = self.a, self.g
         r = self.r
-        rt, rb = CORNER_R + r, BACK_R + r
+        L, rt = g.length, g.top_r
         tab_z = -(T - a.tab_h)
-        tabs = [L * 0.2, L * 0.8]                # along X, on both long sides
+        x0, x1 = rt, L - BACK_R                  # straight part of the long sides
+        tabs = [x0 + (x1 - x0) * f for f in (0.2, 0.8)]
         half = a.tab_w / 2.0 + r                 # tool centre clears the tab
 
-        # path: list of ("L", x, y) / ("A", x, y, cx, cy) in part coordinates
+        # path: ("L", x, y) / ("A", x, y, cx, cy) in part coordinates
         path = [
             ("L", L - BACK_R, -r),
             ("A", L + r, BACK_R, L - BACK_R, BACK_R),
             ("L", L + r, W - BACK_R),
             ("A", L - BACK_R, W + r, L - BACK_R, W - BACK_R),
-            ("L", CORNER_R, W + r),
-            ("A", -r, W - CORNER_R, CORNER_R, W - CORNER_R),
-            ("L", -r, CORNER_R),
-            ("A", CORNER_R, -r, CORNER_R, CORNER_R),
+            ("L", rt, W + r),
+            ("A", -r, W - rt, rt, W - rt),
+            ("L", -r, rt),
+            ("A", rt, -r, rt, rt),
         ]
-        sx, sy = CORNER_R, -r
+        sx, sy = rt, -r
+        top = "semicircle" if rt >= W / 2.0 else f"R{rt:g}"
 
         self.e()
-        self.e(f"(=== 3. OUTLINE: {L:.1f} x {W:g}, R{CORNER_R:g}/R{BACK_R:g}, through ===)")
+        self.e(f"(=== 3. OUTLINE: {L:.1f} x {W:g}, top {top}, through ===)")
         self.e(f"({2 * len(tabs)} tabs {a.tab_w:g} x {a.tab_h:g} mm on the long sides)")
         for z in levels(depth, a.depth_per_pass):
             self.go(sx, sy)
@@ -222,6 +241,8 @@ class GCode:
                     x, y = ex, ey
                     continue
                 _, ex, ey = seg
+                if abs(ex - x) < 1e-9 and abs(ey - y) < 1e-9:   # zero-length (semicircle top)
+                    continue
                 if z < tab_z and ey == y and ey in (-r, W + r):   # long side: hop the tabs
                     d = 1 if ex > x else -1
                     for t in sorted(tabs, key=lambda v: d * v):
@@ -235,15 +256,19 @@ class GCode:
                 x, y = ex, ey
 
     def generate(self):
-        a = self.a
-        if a.margin < a.tool_dia + 2:
-            raise SystemExit(f"--margin {a.margin} too small for a {a.tool_dia} mm tool")
+        a, g = self.a, self.g
         self.header()
-        self.half_pocket(POCK_X, CY, POCK_D, POCK_DEP)
-        self.slot(SLOT_X0, SLOT_X1, CY, CABLE_W, T + a.through)
+        if g.style == "round":
+            self.round_pocket(g.pock_x, W / 2.0, POCK_D, POCK_DEP)
+        else:
+            self.half_pocket(g.pock_x, W / 2.0, POCK_D, POCK_DEP)
+        self.slot(g.slot_x0, g.slot_x1, W / 2.0, CABLE_W, T + a.through)
         self.outline(T + a.through)
         self.footer()
-        return "\n".join(self.lines) + "\n"
+        lines = self.lines
+        if self.axis == "y":
+            lines = stand.long_axis_y(lines, self.blank[0])
+        return "\n".join(lines) + "\n"
 
 
 if __name__ == "__main__":
