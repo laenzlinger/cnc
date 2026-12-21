@@ -33,19 +33,41 @@ Source of truth: [`gsender/macros.json`](gsender/macros.json)
 | # | Name | G-code |
 |---|------|--------|
 | 1 | Go to XY zero | `G90 G0 X0 Y0` |
-| 2 | Probe Z (touch plate) | `G91 G38.2 Z-30 F100; G0 Z2; G38.2 Z-5 F20; G90 G10 L20 P1 Z19.25; G0 Z25` |
+| 2 | Probe Z (XYZ plate, flipped) | `G91 G38.2 Z-30 F100; G0 Z2; G38.2 Z-5 F20; G90 G10 L20 P1 Z5; G0 Z15` |
 | 3 | Load Workpiece | `G90 G53 G0 Z0; G53 G0 X-218 Y0` |
 | 4 | Park | `G90 G53 G0 Z0; G53 G0 X-218 Y-378` |
 | 5 | Tool Change | `G90 G53 G0 Z0; G53 G0 X-110 Y-378` |
 | 6 | Center | `G90 G53 G0 Z0; G53 G0 X-110 Y-190` |
 
-### Probe Z workflow
-1. Jog spindle to within 30mm above the touch plate
-2. Place touch plate on workpiece surface
-3. Clip ground wire to bit
-4. Run macro 2
-5. Wait for Z to lift clear, then remove touch plate
-6. G54 Z0 is now at workpiece surface (plate thickness: 19.25mm)
+### XYZ touch plate
+
+Bulk Man 3D XYZ corner plate, connected to the probe input (swap with the
+HLTNC 3D probe). Clip the ground wire to the bit.
+
+| Dimension | Value |
+|-----------|-------|
+| Plate size | 50 × 50 mm |
+| Body thickness (Z) | 5 mm |
+| Lip height | 5 mm (total height 10 mm) |
+| Lip width (XY thickness) | 10 mm |
+| Corner hole | Ø15 mm |
+
+gSender Config → Probe: type **Standard Block**, Z thickness **5**,
+XY thickness **10**, plate **50 × 50**.
+
+### Probe XYZ workflow (lips down, stock corner)
+1. Hook the lips over the stock corner, body flat on top
+2. Jog the bit above the plate near the corner
+3. Probe widget → XYZ, enter the bit diameter
+4. Dry-run first with the bit raised to check the moves next to the plate
+
+### Probe Z workflow (flipped, anywhere)
+Use after a tool change or when no stock corner is available.
+1. Flip the plate (lips up) and place it on the surface
+2. Jog the bit over the body **between the lips**, within 30mm above it
+3. Run macro 2
+4. Z lifts to Z15: clear of the lips (10mm), then remove the plate
+5. G54 Z0 is now at the surface (body thickness: 5mm)
 
 ### Machine Coordinates
 

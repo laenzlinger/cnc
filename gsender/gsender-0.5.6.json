@@ -308,7 +308,7 @@
       "probeProfile": {
         "xyThickness": 10,
         "zThickness": {
-          "standardBlock": 15,
+          "standardBlock": 5,
           "autoZero": 5,
           "zProbe": 15,
           "probe3D": 0

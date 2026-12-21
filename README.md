@@ -35,7 +35,7 @@ Built following [PrintNC electronics guidelines](https://wiki.printnc.info/en/el
 |  1 | MKS DLC32 MAX V1.1 (ESP32-S3) | [AliExpress](https://www.aliexpress.com/item/1005005320373835.html) |
 |  3 | DM542T Stepper Driver | |
 |  1 | HLTNC 3D Touch Probe | |
-|  1 | Auto-zero Z Touch Plate | |
+|  1 | Bulk Man 3D XYZ Touch Plate (50×50 mm, 5 mm body + 5 mm lips) | |
 
 Spindle: Manual router (no VFD)
 

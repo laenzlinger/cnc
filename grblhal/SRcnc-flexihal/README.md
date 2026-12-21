@@ -105,6 +105,7 @@ Per-axis cable colors:
 | Probe              | Connection        |
 |--------------------|-------------------|
 | HLTNC 3D Touch     | Probe input (NPN-NO, 5V powered) |
+| Bulk Man 3D XYZ plate | Probe input (swap with HLTNC), clip to bit |
 | Z Tool Setter      | Toolsetter input (NC) |
 | Z Tool Setter Overtravel | Alarm/E-stop input (NC) |
 

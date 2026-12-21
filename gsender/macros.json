@@ -6,9 +6,9 @@
   "id": "a1b2c3d4-0001-4000-8000-000000000001"
  },
  {
-  "name": "Probe Z",
-  "content": "G91 G38.2 Z-30 F100\nG0 Z2\nG38.2 Z-5 F20\nG90 G10 L20 P1 Z19.25\nG0 Z25",
-  "description": "Double-contact Z probe with 19.25mm touch plate",
+  "name": "Probe Z (XYZ plate, flipped)",
+  "content": "G91 G38.2 Z-30 F100\nG0 Z2\nG38.2 Z-5 F20\nG90 G10 L20 P1 Z5\nG0 Z15",
+  "description": "Double-contact Z probe on flipped XYZ plate (5mm body, lips up to 10mm: retract Z15)",
   "id": "a1b2c3d4-0001-4000-8000-000000000002"
  },
  {
