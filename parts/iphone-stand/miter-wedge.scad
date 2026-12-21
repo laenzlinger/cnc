@@ -12,6 +12,9 @@
  * upright's cut face meets the part's bottom face (the 90.7 mm / 125.7 mm
  * mark); the kerf lies left of it (base side).
  *
+ * Front faces: the block's name and an arrow to the blade gap; back faces:
+ * FENCE.
+ *
  * Print each block lying on its back (fence) face: the slope is then a smooth
  * wall, not layer steps. PLA/PETG, 4 perimeters, ~40% infill.
  *
@@ -48,17 +51,40 @@ echo(str("wedge ", WEDGE, "°; gap X ", GAP_L, " .. ", GAP_R,
          top_z(GAP_L - LEN), " mm"));
 assert(top_z(GAP_R + LEN) >= 3, "low block too thin: raise ZC");
 
-// side profile from x0 to x1, extruded DEPTH along +Y (front -> fence)
+// arrow pointing +X, tip at the origin (2D)
+module arrow(len = 12, w = 6) {
+    polygon([[-len, -w / 5], [-w * 0.8, -w / 5], [-w * 0.8, -w / 2], [0, 0],
+             [-w * 0.8, w / 2], [-w * 0.8, w / 5], [-len, w / 5]]);
+}
+
+// cut a 2D shape TXT_D into the front face (Y = 0), seen from the operator
+module on_front(x, z) {
+    translate([x, TXT_D, z]) rotate([90, 0, 0]) linear_extrude(TXT_D + 1) children();
+}
+
+// ... into the back face (Y = DEPTH, against the fence), seen from behind
+module on_back(x, z) {
+    translate([x, DEPTH - TXT_D, z]) rotate([0, 0, 180]) rotate([90, 0, 0])
+        linear_extrude(TXT_D + 1) children();
+}
+
+// side profile from x0 to x1, extruded DEPTH along +Y (front -> fence).
+// Front: the label and an arrow to the blade gap; back: "FENCE".
 module block(x0, x1, label) {
+    gap_x  = x0 > 0 ? x0 : x1;               // the block's end at the gap
+    dir    = x0 > 0 ? -1 : 1;                // arrow direction, toward the gap
+    h_low  = min(top_z(x0), top_z(x1));
+    h_gap  = top_z(gap_x);
     difference() {
         rotate([90, 0, 0]) mirror([0, 0, 1])
             linear_extrude(DEPTH)
                 polygon([[x0, 0], [x1, 0], [x1, top_z(x1)], [x0, top_z(x0)]]);
-        // label on the front face (operator side, Y = 0)
-        translate([(x0 + x1) / 2, TXT_D, min(top_z(x0), top_z(x1)) / 2])
-            rotate([90, 0, 0])
-                linear_extrude(TXT_D + 1)
-                    text(label, size = 4, halign = "center", valign = "center");
+        on_front((x0 + x1) / 2, min(h_low / 2, 3))
+            text(label, size = 4, halign = "center", valign = "center");
+        on_front(gap_x - dir * 2, h_gap - 6)
+            mirror([dir < 0 ? 1 : 0, 0]) arrow();
+        on_back((x0 + x1) / 2, min(h_low / 2, 3))
+            text("FENCE", size = 4, halign = "center", valign = "center");
     }
 }
 

@@ -232,8 +232,9 @@ raise the part 10° on the printed wedge blocks (`make wedge` →
    perimeters, ~40% infill). They print lying on the fence face, so the slope
    is a smooth wall.
 2. **Saw:** bevel **45° left**, table at **0°**. Unplug it.
-3. **Blocks** against the fence, labels to the front: **BASE** (high) left,
-   **UPRIGHT** (low) right, the spacer between them, then take the spacer out.
+3. **Blocks** with **FENCE** against the fence, names to the front: **BASE**
+   (high) left, **UPRIGHT** (low) right; both arrows point at the blade gap.
+   Spacer between them, push them together, then take the spacer out.
    Lower the blade: it must pass through the gap without touching a block
    (~3 mm each side). Tape or clamp the blocks down.
 4. **Part** on the blocks, top face up, back edge against the fence, base end
