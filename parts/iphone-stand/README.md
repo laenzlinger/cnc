@@ -134,7 +134,7 @@ flat pieces (`view="exploded"` shows both).
   corner at the upright end, Z0 on the top face.
 - **Bit:** `Green_4mm_1F_Endmill` (`tools/Bit/`): 4 mm, 1 flute, 12 mm cutting
   length, 4 mm shank. The through-cuts go 10.5 mm deep into a 7 mm slot.
-  Defaults for oak: 12000 rpm, F720 (0.06 mm/tooth), plunge F150, 1 mm per
+  Defaults for oak: 12000 rpm, F720 (0.06 mm/tooth), plunge F150, 0.5 mm per
   pass. The bit is HSS: oak dulls it, so use a sharp one and watch for
   burning in the slot (then lower the rpm on the router dial, not the feed).
   - `TC_4mm_Endmill` only has 7 mm of cutting length and an 8 mm shank that
@@ -246,7 +246,7 @@ raise the part 10° on the printed wedge blocks (`make wedge` →
 
 **Test on scrap first**, same blocks: glue the two scrap pieces and check the
 included angle is 70°. Each degree off in the cut is 2° in the lean. The part
-sits ~20 mm up at the cut and ~40 mm at the base end; the fence only has to
+sits 24 mm up at the cut and ~36 mm at the base end; the fence only has to
 back it near the cut.
 
 Without the blocks: the board on end on a table saw (tenon jig / tall fence,

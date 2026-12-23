@@ -31,7 +31,9 @@ WEDGE    = THETA - BEVEL;     // 10°
 T_PART   = 10;                // stock thickness
 SAW_KERF = 3;                 // blade kerf (PCM 8S, 216 mm blade)
 
-ZC    = 19;                   // part bottom height at the cut (X = 0)
+ZC    = 24;                   // part bottom height at the cut (X = 0)
+HU_MAX = 140;                 // longest upright (round), must match iphone-stand.scad
+UPRIGHT = HU_MAX - T_PART * tan(THETA);   // its bottom face, cut -> top end (125.7)
 CLEAR = 3;                    // blade clearance each side of the gap
 LEN   = 60;                   // block length along the fence
 DEPTH = 70;                   // block depth from the fence (= part width)
@@ -40,7 +42,9 @@ TXT_D = 0.6;                  // label depth
 TW  = tan(WEDGE);
 KXH = SAW_KERF / sin(BEVEL);  // kerf width, horizontal
 // blade below the part: X from -KXH (at ZC) ... ZC (at the table)
-GAP_L = -KXH - CLEAR;         // right face of the high (base) block
+// right face of the high (base) block; its top corner is above ZC, where the
+// blade leans further left, hence the divisor
+GAP_L = -(KXH + CLEAR) / (1 - TW * tan(BEVEL));
 GAP_R = ZC + CLEAR;           // left face of the low (upright) block
 
 function top_z(x) = ZC - x * TW;   // part bottom plane
@@ -50,6 +54,7 @@ echo(str("wedge ", WEDGE, "°; gap X ", GAP_L, " .. ", GAP_R,
          top_z(GAP_R), " mm; high block ", top_z(GAP_L), " .. ",
          top_z(GAP_L - LEN), " mm"));
 assert(top_z(GAP_R + LEN) >= 3, "low block too thin: raise ZC");
+assert(ZC - UPRIGHT * sin(WEDGE) >= 2, "upright end hits the saw table: raise ZC");
 
 // arrow pointing +X, tip at the origin (2D)
 module arrow(len = 12, w = 6) {
@@ -107,7 +112,7 @@ if (view == "print") {
     // part (generic slab), its bottom face on the wedge plane
     color("burlywood", 0.6)
         translate([0, 0, ZC]) rotate([0, WEDGE, 0])
-            translate([-95, 0, 0]) cube([200, DEPTH, T_PART]);
+            translate([-75, 0, 0]) cube([75 + UPRIGHT, DEPTH, T_PART]);
     // blade slab: right face through (0, ZC), leaning left at BEVEL
     color("silver", 0.6)
         translate([0, -10, ZC]) rotate([0, -BEVEL, 0])

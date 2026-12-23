@@ -45,7 +45,7 @@ def parse_args():
     p.add_argument("--feed-xy", type=float, default=720)
     p.add_argument("--feed-z", type=float, default=150)
     p.add_argument("--spindle-rpm", type=int, default=12000)
-    p.add_argument("--depth-per-pass", type=float, default=1.0)
+    p.add_argument("--depth-per-pass", type=float, default=0.5)
     p.add_argument("--stepover", type=float, default=0.6, help="fraction of tool dia")
     p.add_argument("--safe-z", type=float, default=10.0)
     p.add_argument(
