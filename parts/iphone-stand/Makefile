@@ -1,5 +1,8 @@
 .DEFAULT_GOAL := help
 
+# a failed generator must not leave a truncated .nc that looks up to date
+.DELETE_ON_ERROR:
+
 OPENSCAD ?= openscad
 PART     := iphone-stand
 PREVIEW  := preview
