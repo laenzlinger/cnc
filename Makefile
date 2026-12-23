@@ -1,7 +1,7 @@
 UGS_CONFIG_DIR = $(HOME)/.config/ugs
 UGS_SOURCE_DIR = $(CURDIR)/ugs
 
-.PHONY: help setup ugs stop-ugs check-ugs clean
+.PHONY: help setup ugs stop-ugs check-ugs clean gsender-pull
 
 default: help
 
@@ -44,6 +44,9 @@ check-ugs: ## Fail if UGS is running (use before editing config)
 	else \
 		echo "✓ UGS not running, safe to edit config"; \
 	fi
+
+gsender-pull: ## Copy gSender settings and macros into the repo
+	@python3 gsender/sync.py pull
 
 clean: ## Remove UGS config symlink
 	@if [ -L "$(UGS_CONFIG_DIR)" ]; then \

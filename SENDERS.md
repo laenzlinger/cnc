@@ -13,9 +13,19 @@ Configuration for the SRcnc machine.
 ### Setup
 
 ```bash
-# Config symlinked from ~/.config/gSender → gsender/
+# repo -> gSender: close gSender first
+chezmoi diff ~/.config/gSender/gsender-0.5.6.json ~/.sender_rc
+chezmoi apply ~/.config/gSender/gsender-0.5.6.json ~/.sender_rc
+# gSender -> repo: then review with git diff
+make gsender-pull
 gsender  # launch
 ```
+
+Tracked: [`gsender/settings.json`](gsender/settings.json) and
+[`gsender/macros.json`](gsender/macros.json). The machine profile defaults
+come from [`settings.txt`](grblhal/SRcnc-flexihal/settings.txt). chezmoi
+`modify_` scripts in the dotfiles repo merge them via `gsender/sync.py` and
+leave everything else in the gSender files alone.
 
 ### Settings
 
@@ -65,7 +75,8 @@ XY thickness **10**, plate **50 × 50**.
 ### Probe XYZ workflow (hole, macro 7)
 The hole centre sits exactly over the stock corner (2.5 mm wall + 7.5 mm
 radius = 10 mm lip width), so it is the XY zero. Independent of bit
-diameter. Requires grblHAL NGC expressions (untested).
+diameter. Requires grblHAL NGC expressions (`EXPR` in `$I`; present in build
+20250311). Not yet run on the machine.
 1. Hook the lips over a **front** stock corner (left or right)
 2. Jog the bit roughly centred above the hole, less than 20mm above
 3. Run macro 7: Z on the body 15mm behind the hole, then X and Y walls
