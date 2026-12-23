@@ -23,8 +23,8 @@ text in `engrave.yaml` (preview text: `ENGRAVE_TEXT` in the `.scad`). The
 engraving needs [plates](https://github.com/laenzlinger/plates) with its
 `.venv`, in `../../../plates` or `PLATES=...`.
 
-The seat fits the 2025 puck (Ø 55.5 mm). Older ones are larger (Ø 55.9 mm):
-measure yours and adjust `POCK_D` in both files.
+The Ø 56.2 mm seat fits all MagSafe Charger pucks so far (Ø 55.5 mm, the first
+model A2140 Ø 55.9 mm).
 
 ## Material and bits
 
@@ -73,9 +73,11 @@ The mitre saw (Bosch PCM 8S) stops at 45°, the printed wedge blocks add 10°
    the seat faces forward. Dry-fit, glue, tape across the joint.
 2. Reinforce the inside corner with a glued strip, or use splines: the end-grain
    joint is weak.
-3. Oil or wax. No steel wool with water-based finishes: it stains oak black.
+3. Oil or wax, but leave the bottom of the seat bare for the tape. No steel wool
+   with water-based finishes: it stains oak black.
 4. Push the USB-C plug through the slot from the front, edgewise, and set the
    puck with the cable pointing down.
+5. Hold the puck with thin, removable double-sided tape, clear of the slot:
+   the phone's magnets are stronger than its weight and pull it out otherwise.
 
-Round variant: the puck can come out with the phone. Slide the phone off, or
-hold the puck with a dot of double-sided tape.
+The stand is light: tilt the phone off by one edge. Rubber feet help.
