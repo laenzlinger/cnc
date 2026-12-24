@@ -23,7 +23,7 @@ CAM_FLAT := --imgsize=1100,600 --camera=60,-150,200,80,0,0
 SRC_GC   := $(PART)-gcode.py stand.py
 SRC_EN   := $(PART)-engrave.py stand.py engrave.yaml
 
-.PHONY: all half round wedge label view view-wedge preview clean help
+.PHONY: all half round wedge label fold-test view view-wedge preview clean help
 
 all: half round wedge ## build all outputs, both variants + saw wedge
 
@@ -59,6 +59,11 @@ label: label.pdf ## A6 sheet of labels: QR code to the source, OSHW logo
 label.pdf: label.py oshw-logo.svg
 	python3 $< $@
 
+fold-test: fold-test.nc ## scrap test: groove for a folded joint, instead of the mitre saw
+
+fold-test.nc: fold-test.py stand.py
+	python3 $< > $@
+
 VIEW ?= assembled
 
 view-wedge: ## open the wedge blocks on the saw in OpenSCAD
@@ -88,7 +93,7 @@ $(PREVIEW)/flat.png: $(PART).scad
 clean: ## remove generated outputs
 	rm -f $(PART).stl $(PART).nc $(PART)-engrave.nc
 	rm -f $(PART)-round.stl $(PART)-round.nc $(PART)-round-engrave.nc
-	rm -f miter-wedge.stl label.pdf
+	rm -f miter-wedge.stl label.pdf fold-test.nc
 	rm -rf $(PREVIEW)
 
 help:
