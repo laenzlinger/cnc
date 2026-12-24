@@ -43,7 +43,7 @@ Source of truth: [`gsender/macros.json`](gsender/macros.json)
 | # | Name | G-code |
 |---|------|--------|
 | 1 | Go to XY zero | `G90 G0 X0 Y0` |
-| 2 | Probe Z (XYZ plate, flipped) | `G91 G38.2 Z-30 F100; G0 Z2; G38.2 Z-5 F20; G90 G10 L20 P1 Z5; G0 Z15` |
+| 2 | Probe Z (XYZ plate, flipped) | `G91 G38.2 Z-15 F100; G0 Z2; G38.2 Z-5 F20; G90 G10 L20 P1 Z5; G0 Z15` |
 | 3 | Load Workpiece | `G90 G53 G0 Z0; G53 G0 X-218 Y0` |
 | 4 | Park | `G90 G53 G0 Z0; G53 G0 X-218 Y-378` |
 | 5 | Tool Change | `G90 G53 G0 Z0; G53 G0 X-110 Y-378` |
@@ -76,18 +76,20 @@ XY thickness **10**, plate **50 × 50**.
 The hole centre sits exactly over the stock corner (2.5 mm wall + 7.5 mm
 radius = 10 mm lip width), so it is the XY zero. Independent of bit
 diameter. Requires grblHAL NGC expressions (`EXPR` in `$I`; present in build
-20250311). Not yet run on the machine.
+20250311). Tested on the machine 2026-12-23.
 1. Hook the lips over a **front** stock corner (left or right)
-2. Jog the bit roughly centred above the hole, less than 20mm above
+2. Jog the bit roughly centred above the hole, 5-10mm above
 3. Run macro 7: Z on the body 15mm behind the hole, then X and Y walls
    3mm below the top
 4. Ends at Z15; the debug message shows the approx. bit diameter as a check
-5. Bit must be < 12mm; first run on scrap with a hand on feed hold
+5. Bit must be < 12mm
+6. Soft limit alarm: the target is below machine Z-93 (`$132` 95 minus the 2mm
+   pull-off `$27`). Let the bit stick out more or raise the stock
 
 ### Probe Z workflow (flipped, anywhere)
 Use after a tool change or when no stock corner is available.
 1. Flip the plate (lips up) and place it on the surface
-2. Jog the bit over the body **between the lips**, within 30mm above it
+2. Jog the bit over the body **between the lips**, 5-10mm above it
 3. Run macro 2
 4. Z lifts to Z15: clear of the lips (10mm), then remove the plate
 5. G54 Z0 is now at the surface (body thickness: 5mm)
