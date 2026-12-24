@@ -12,6 +12,9 @@ PLATES   ?= ../../../plates
 # (outputs iphone-stand-round*), see README
 STYLE    ?= half
 
+# machine axis along the blank's length: y | x (then: make -B ... LONG_AXIS=x)
+LONG_AXIS ?= y
+
 CAM_ASM  := --imgsize=900,1000 --camera=-260,-130,190,25,0,50
 CAM_RND  := --imgsize=900,1100 --camera=-300,-150,230,25,0,65
 CAM_SIDE := --imgsize=800,700 --projection=o --camera=35,-300,55,35,0,55 --viewall
@@ -20,7 +23,7 @@ CAM_FLAT := --imgsize=1100,600 --camera=60,-150,200,80,0,0
 SRC_GC   := $(PART)-gcode.py stand.py
 SRC_EN   := $(PART)-engrave.py stand.py engrave.yaml
 
-.PHONY: all half round wedge view view-wedge preview clean help
+.PHONY: all half round wedge label view view-wedge preview clean help
 
 all: half round wedge ## build all outputs, both variants + saw wedge
 
@@ -40,16 +43,21 @@ $(PART)-round.stl: $(PART).scad
 	$(OPENSCAD) --export-format binstl -o $@ -D 'view="assembled"' -D 'style="round"' $<
 
 $(PART).nc: $(SRC_GC)
-	python3 $< > $@
+	python3 $< --long-axis $(LONG_AXIS) > $@
 
 $(PART)-round.nc: $(SRC_GC)
-	python3 $< --style round > $@
+	python3 $< --style round --long-axis $(LONG_AXIS) > $@
 
 $(PART)-engrave.nc: $(SRC_EN)
-	python3 $< --plates $(PLATES) > $@
+	python3 $< --long-axis $(LONG_AXIS) --plates $(PLATES) > $@
 
 $(PART)-round-engrave.nc: $(SRC_EN)
-	python3 $< --style round --plates $(PLATES) > $@
+	python3 $< --style round --long-axis $(LONG_AXIS) --plates $(PLATES) > $@
+
+label: label.pdf ## A6 sheet of labels: QR code to the source, OSHW logo
+
+label.pdf: label.py oshw-logo.svg
+	python3 $< $@
 
 VIEW ?= assembled
 
@@ -80,7 +88,7 @@ $(PREVIEW)/flat.png: $(PART).scad
 clean: ## remove generated outputs
 	rm -f $(PART).stl $(PART).nc $(PART)-engrave.nc
 	rm -f $(PART)-round.stl $(PART)-round.nc $(PART)-round-engrave.nc
-	rm -f miter-wedge.stl
+	rm -f miter-wedge.stl label.pdf
 	rm -rf $(PREVIEW)
 
 help:

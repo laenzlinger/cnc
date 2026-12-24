@@ -4,6 +4,8 @@ An oak stand that holds the Apple MagSafe charger on a leaning face, with
 "sweet dreams" engraved below the phone. Cut from one board: one mitre, then the
 upright is turned over and glued back on.
 
+**View in 3D:** [half](iphone-stand.stl) · [round](iphone-stand-round.stl)
+
 ```
 make           # list targets
 make all       # STL + G-code for both variants, wedge blocks
@@ -12,7 +14,7 @@ make preview   # render PNGs into preview/
 ```
 
 | | `half` (default) | `round` |
-|---|---|---|
+| --- | --- | --- |
 | puck | lower half in the seat | fully seated, round top |
 | part | 165.9 × 70 × 10 | 192.9 × 70 × 10 |
 | mitre mark from the top edge (top face) | 105 | 140 |
@@ -36,9 +38,10 @@ model A2140 Ø 55.9 mm).
 
 ## 1 · CNC
 
-Blank along X, upright end left, 10 mm free at the left and front for the probe
-plate, left edge about 15 mm from X home. X0 Y0 = front-left corner, Z0 = top
-face, the same for both programs. Macros: see [`SENDERS.md`](../../SENDERS.md).
+Blank's long side along Y, 10 mm free at the left and front for the probe
+plate. X0 Y0 = front-left corner, Z0 = top face, the same for both programs. The
+base end is at the front, the upright's top at the back. (Long side along X:
+`make -B half round LONG_AXIS=x`.) Macros: see [`SENDERS.md`](../../SENDERS.md).
 
 1. Endmill: probe XYZ at the corner (macro 7).
 2. V-bit: probe Z only (macro 2), run `iphone-stand-engrave.nc`.
