@@ -23,7 +23,7 @@ CAM_FLAT := --imgsize=1100,600 --camera=60,-150,200,80,0,0
 SRC_GC   := $(PART)-gcode.py stand.py
 SRC_EN   := $(PART)-engrave.py stand.py engrave.yaml
 
-.PHONY: all half round wedge label fold-test view view-wedge preview clean help
+.PHONY: all half round wedge label fold-test fold-sander view view-wedge preview clean help
 
 all: half round wedge ## build all outputs, both variants + saw wedge
 
@@ -64,6 +64,11 @@ fold-test: fold-test.nc ## scrap test: groove for a folded joint, instead of the
 fold-test.nc: fold-test.py stand.py
 	python3 $< > $@
 
+fold-sander: fold-sander.stl ## 3D-print STL: sanding block for the slopes of the folded joint
+
+fold-sander.stl: fold-sander.scad
+	$(OPENSCAD) --export-format binstl -o $@ $<
+
 VIEW ?= assembled
 
 view-wedge: ## open the wedge blocks on the saw in OpenSCAD
@@ -93,7 +98,7 @@ $(PREVIEW)/flat.png: $(PART).scad
 clean: ## remove generated outputs
 	rm -f $(PART).stl $(PART).nc $(PART)-engrave.nc
 	rm -f $(PART)-round.stl $(PART)-round.nc $(PART)-round-engrave.nc
-	rm -f miter-wedge.stl label.pdf fold-test.nc
+	rm -f miter-wedge.stl label.pdf fold-test.nc fold-sander.stl
 	rm -rf $(PREVIEW)
 
 help:

@@ -9,7 +9,7 @@ PHI = 70 deg.
 
 A flat endmill can't cut a sharp V, so the groove is one tool diameter wide at
 the bottom (front face). The slopes are a staircase of --step high steps, fine
-enough to glue after a few strokes with sandpaper.
+enough to glue after light sanding.
 
 Frame: BACK face up, long side (grain) along Y; X0 Y0 = the board's front-left
 corner, Z0 = top. The passes run across the board (X) and start and end in the
@@ -31,11 +31,12 @@ def parse_args():
     p.add_argument("--length", type=float, default=100.0, help="board length, Y (mm)")
     p.add_argument("--thickness", type=float, default=stand.T, help="measure it (mm)")
     p.add_argument("--tool-dia", type=float, default=4.0)
-    p.add_argument("--step", type=float, default=0.1, help="stair height (mm)")
-    p.add_argument("--depth-per-pass", type=float, default=0.5, help="clearing (mm)")
+    p.add_argument("--step", type=float, default=0.2, help="stair height (mm)")
+    p.add_argument("--depth-per-pass", type=float, default=1.0, help="clearing (mm)")
     p.add_argument("--stepover", type=float, default=0.6, help="fraction of tool dia")
     p.add_argument("--through", type=float, default=0.5, help="below the board (mm)")
     p.add_argument("--feed-xy", type=float, default=720)
+    p.add_argument("--feed-stairs", type=float, default=1500, help="shallow stair cuts")
     p.add_argument("--feed-z", type=float, default=150)
     p.add_argument("--spindle-rpm", type=int, default=12000)
     p.add_argument("--safe-z", type=float, default=10.0)
@@ -76,7 +77,7 @@ def generate(a) -> str:
     xs = (-r - 1.5, a.width + r + 1.5)  # both ends in the air
     side, first = 0, True
 
-    def level(z, ys):
+    def level(z, ys, feed):
         nonlocal side, first
         for i, y in enumerate(ys):
             if first:
@@ -84,23 +85,23 @@ def generate(a) -> str:
                 out.append("G0 Z0.5")
                 first = False
             elif i == 0:
-                out.append(f"G1 Y{yc + y:.3f} F{a.feed_xy:g}")
+                out.append(f"G1 Y{yc + y:.3f} F{a.feed_stairs:g}")
             if i == 0:
                 out.append(f"G1 Z{z:.3f} F{a.feed_z:g}")
             else:
-                out.append(f"G1 Y{yc + y:.3f} F{a.feed_xy:g}")
+                out.append(f"G1 Y{yc + y:.3f} F{a.feed_stairs:g}")
             side = 1 - side
-            out.append(f"G1 X{xs[side]:.3f} F{a.feed_xy:g}")
+            out.append(f"G1 X{xs[side]:.3f} F{feed:g}")
 
     for k in range(1, n + 1):
         z = -t * k / n
         # slope at this depth: the middle is cleared once per --depth-per-pass,
         # the levels between only cut the stairs
-        level(
-            z, offsets((t + z) * tan, a.tool_dia * a.stepover, k % every == 0 or k == n)
-        )
+        clear = k % every == 0 or k == n
+        ys = offsets((t + z) * tan, a.tool_dia * a.stepover, clear)
+        level(z, ys, a.feed_xy if clear else a.feed_stairs)
     if a.through > 0:
-        level(-t - a.through, [0.0])
+        level(-t - a.through, [0.0], a.feed_xy)
     out += ["", f"G0 Z{a.safe_z:g}", "M5", "G0 X0 Y0", "M2"]
     return "\n".join(out) + "\n"
 
