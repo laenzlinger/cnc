@@ -4,10 +4,9 @@ min_version = "2024.9.5"
 # Use the project name derived from the current directory
 PROJECT_NAME = "{{ config_root | basename }}"
 
-# Automatic virtualenv activation
-# --seed: uv leaves pip out of new venvs
-_.python.venv = { path = ".venv", create = true, uv_create_args = ["--seed"] }
+# uv uses the Python from mise instead of downloading its own
+UV_PYTHON_PREFERENCE = "only-system"
 
 [tools]
 python = "{{ get_env(name='PYTHON_VERSION', default='3.13') }}"
-ruff = "0.17.8"
+uv = "0.14.0"
