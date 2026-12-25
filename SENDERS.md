@@ -44,10 +44,10 @@ Source of truth: [`gsender/macros.json`](gsender/macros.json)
 |---|------|--------|
 | 1 | Go to XY zero | `G90 G0 X0 Y0` |
 | 2 | Probe Z (XYZ plate, flipped) | `G91 G38.2 Z-15 F100; G0 Z2; G38.2 Z-5 F20; G90 G10 L20 P1 Z5; G0 Z15` |
-| 3 | Load Workpiece | `G90 G53 G0 Z0; G53 G0 X-218 Y0` |
-| 4 | Park | `G90 G53 G0 Z0; G53 G0 X-218 Y-378` |
-| 5 | Tool Change | `G90 G53 G0 Z0; G53 G0 X-110 Y-378` |
-| 6 | Center | `G90 G53 G0 Z0; G53 G0 X-110 Y-190` |
+| 3 | Load Workpiece | `G90 G53 G0 Z-2; G53 G0 X2 Y378` |
+| 4 | Park | `G90 G53 G0 Z-2; G53 G0 X20 Y2` |
+| 5 | Tool Change | `G90 G53 G0 Z-2; G53 G0 X110 Y378` |
+| 6 | Center | `G90 G53 G0 Z-2; G53 G0 X110 Y190` |
 | 7 | Probe XYZ (plate hole) | Hole-centre probe, see below |
 
 ### XYZ touch plate
@@ -96,10 +96,10 @@ Use after a tool change or when no stock corner is available.
 
 ### Machine Coordinates
 
-After homing (`$H`): X=0, Y=0, Z=0 at home switches.
-Travel is in the **negative** direction:
-- X: 0 to -220 (right)
-- Y: 0 to -380 (back)
+After homing (`$H`): X=0, Y=0, Z=0 at the home position (`$22=11` sets the origin).
+X and Y travel is **positive**, Z travel is **negative**:
+- X: 0 to 220 (right)
+- Y: 0 to 380 (back)
 - Z: 0 to -95 (down)
 
 ## Legacy: UGS (FluidNC / MKS DLC32 MAX)
