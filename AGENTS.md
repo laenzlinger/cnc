@@ -26,13 +26,14 @@ keep configurations and toolpaths conservative.
 ## G-code safety rules
 
 Always follow these when generating toolpaths. Coordinates are for the active grblHAL machine:
-home is X0 Y0 Z0 and all travel is **negative** (X to -220, Y to -380, Z to -95).
+home is X0 Y0 Z0, X and Y travel is **positive** (X to 220, Y to 380), Z travel is **negative** (to -95).
+Sources of truth: `grblhal/SRcnc-flexihal/settings.txt` and `gsender/macros.json`.
 
 1. **Safe Z is at least 15 mm** above the workpiece for all retracts between cuts, to clear clamps and fixtures.
-2. **Initial approach from the center**: start every program with `G90 G53 G0 Z0`, then
-   `G53 G0 X-110 Y-190`, before any lateral move at cutting height.
+2. **Initial approach from the center**: start every program with `G90 G53 G0 Z-2`, then
+   `G53 G0 X110 Y190` (same as the Center macro), before any lateral move at cutting height.
 3. **Z first, then XY**: retract Z before lateral rapids; never rapid in XY at cutting depth.
-4. **`G53 G0 Z0` before distant rapids** (e.g. tool change to first cut): full machine retract, not just safe Z.
+4. **`G53 G0 Z-2` before distant rapids** (e.g. tool change to first cut): full machine retract, not just safe Z.
 5. **Double-contact probing**: fast approach, then slow, in every probe sequence.
 6. **Set the WCS at the contact point, then retract.** Never move to a WCS position that may be inside
    the touch plate while it is still on the workpiece; see `SENDERS.md` for its dimensions.
